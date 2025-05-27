@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrar Administrador - Moon</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f5f5f5;
+        }
+        header {
+            background-color: #6A1B9A;
+            color: white;
+            padding: 1rem;
+            text-align: center;
+        }
+        .form-container {
+            max-width: 600px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .form-title {
+            color: #6A1B9A;
+            margin-bottom: 1.5rem;
+        }
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #333;
+        }
+        input {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        .submit-btn {
+            background-color: #6A1B9A;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        .submit-btn:hover {
+            background-color: #5b2c6f;
+        }
+        .back-button {
+            display: inline-block;
+            margin-bottom: 1rem;
+            color: #6A1B9A;
+            text-decoration: none;
+        }
+        .back-button:hover {
+            text-decoration: underline;
+        }
+        .password-requirements {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Moon</h1>
+    </header>
+
+    <div class="form-container">
+        <a href="index.html" class="back-button">← Volver</a>
+        <h2 class="form-title">Registrar Nuevo Administrador</h2>
+        
+        <form id="registrarAdminForm" onsubmit="registrarAdmin(event)">
+            <div class="form-group">
+                <label for="nombre">Nombre Completo *</label>
+                <input type="text" id="nombre" required>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Correo Electrónico *</label>
+                <input type="email" id="email" required>
+            </div>
+
+            <div class="form-group">
+                <label for="confirmarEmail">Confirmar Correo Electrónico *</label>
+                <input type="email" id="confirmarEmail" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Contraseña *</label>
+                <input type="password" id="password" required>
+                <div class="password-requirements">
+                    La contraseña debe tener al menos 8 caracteres, incluir mayúsculas, minúsculas y números
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="confirmarPassword">Confirmar Contraseña *</label>
+                <input type="password" id="confirmarPassword" required>
+            </div>
+
+            <div class="form-group">
+                <label for="telefono">Teléfono</label>
+                <input type="tel" id="telefono">
+            </div>
+
+            <button type="submit" class="submit-btn">Registrar Administrador</button>
+        </form>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8080/api';
+
+        // Verificar autenticación al cargar la página
+        window.onload = function() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                alert('Debe iniciar sesión como administrador');
+                window.location.href = 'index.html';
+            }
+        };
+
+        async function registrarAdmin(event) {
+            event.preventDefault();
+
+            const email = document.getElementById('email').value;
+            const confirmarEmail = document.getElementById('confirmarEmail').value;
+            const password = document.getElementById('password').value;
+            const confirmarPassword = document.getElementById('confirmarPassword').value;
+
+            if (email !== confirmarEmail) {
+                alert('Los correos electrónicos no coinciden');
+                return;
+            }
+
+            if (password !== confirmarPassword) {
+                alert('Las contraseñas no coinciden');
+                return;
+            }
+
+            if (password.length < 8 || 
+                !/[A-Z]/.test(password) || 
+                !/[a-z]/.test(password) || 
+                !/[0-9]/.test(password)) {
+                alert('La contraseña no cumple con los requisitos mínimos');
+                return;
+            }
+
+            const adminData = {
+                nombre: document.getElementById('nombre').value,
+                email: email,
+                password: password,
+                telefono: document.getElementById('telefono').value,
+                rol: 'ADMIN'
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/usuarios/admin`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    },
+                    body: JSON.stringify(adminData)
+                });
+
+                if (response.ok) {
+                    alert('Administrador registrado exitosamente');
+                    window.location.href = 'index.html';
+                } else {
+                    const data = await response.json();
+                    alert(data.message || 'Error al registrar el administrador');
+                }
+            } catch (error) {
+                alert('Error de conexión');
+            }
+        }
+    </script>
+</body>
+</html> 

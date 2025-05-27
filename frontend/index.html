@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Moteles Moon</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* ... existing styles ... */
+    .admin-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    
+    .admin-button {
+      width: 100%;
+      padding: 12px;
+      background-color: #6A1B9A;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 14px;
+      text-align: left;
+      transition: background-color 0.3s;
+    }
+    
+    .admin-button:hover {
+      background-color: #5b2c6f;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Moon</h1>
+    <div class="header-right">
+      <button id="authButton" class="login-btn" onclick="openLogin()">
+        <i class="fas fa-user-circle"></i> Iniciar sesión
+      </button>
+    </div>
+  </header>
+
+  <div style="display: flex;">
+    <!-- Filtros del lado izquierdo -->
+    <aside style="width: 250px; padding: 20px; background-color: #f9f9f9; border-right: 1px solid #ccc;">
+      <label style="display: block; background-color: #6A1B9A; color: white; padding: 8px; border-radius: 5px; margin-bottom: 8px;">
+        Tipo de habitación
+      </label>
+      <select style="width: 100%; margin-bottom: 16px; padding: 6px;">
+        <option>Todos</option>
+        <option>Suite</option>
+        <option>Doble</option>
+        <option>VIP</option>
+        <option>Jacuzzi</option>
+      </select>
+
+      <label style="display: block; background-color: #6A1B9A; color: white; padding: 8px; border-radius: 5px; margin-bottom: 8px;">
+        Rango de precios
+      </label>
+      <select style="width: 100%; margin-bottom: 16px; padding: 6px; border: 1px solid #ccc; border-radius: 4px;">
+        <option>Todos</option>
+        <option>$0 - $50.000</option>
+        <option>$51.000 - $100.000</option>
+        <option>$101.000 - 150.000</option>
+        <option>150.000 - 200.000</option>
+        <option>200.000 o más</option>
+      </select>
+
+      <label style="display: block; margin-bottom: 8px;">
+        <input type="checkbox" style="margin-right: 8px;"> Disponibles ahora
+      </label>
+
+      <div style="margin-top: 30px;">
+        <div style="background-color: #6a1b9a; color: white; padding: 8px 16px; border-radius: 5px; font-weight: bold; display: inline-block; margin-bottom: 10px;">
+          Promociones
+        </div>
+
+        <label style="display: block; margin-bottom: 8px;">
+          <input type="checkbox" style="margin-right: 8px;"> 15% en tu primera reserva
+        </label>
+
+        <label style="display: block; margin-bottom: 8px;">
+          <input type="checkbox" style="margin-right: 8px;"> 30% por cada 10 reservas
+        </label>
+
+        <a href="https://www.google.com/maps" target="_blank" style="text-decoration: none; color: white; background-color: #6a1b9a; padding: 8px 16px; border-radius: 5px; display: inline-block; margin-top: 20px;">
+          Ver Mapa
+        </a>
+      </div>
+    </aside>
+
+    <!-- Contenido principal -->
+    <main style="flex: 1; padding: 20px;">
+      <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 20px;">
+        <label style="background-color: #6A1B9A; color: white; padding: 8px 12px; border-radius: 5px; font-weight: bold;">
+          Buscar
+        </label>
+        <input type="text" placeholder="Escribe aquí..." id="searchInput"
+               style="padding: 8px 12px; border: 1px solid #ccc; border-radius: 8px; outline: none; flex: 1;">
+        <button onclick="searchMotels()" style="width: 40px; height: 40px; background-color: #5b2c6f; border: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+          <svg xmlns="http://www.w3.org/2000/svg" height="20" viewBox="0 0 24 24" width="20" fill="#ffffff">
+            <path d="M0 0h24v24H0z" fill="none"/>
+            <path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5C16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Grid de moteles -->
+      <div id="motelGrid" class="grid">
+        <p style="color: gray;">Cargando moteles...</p>
+      </div>
+    </main>
+
+    <!-- Panel de Administración (inicialmente oculto) -->
+    <aside id="adminPanel" style="width: 250px; padding: 20px; background-color: #f9f9f9; border-left: 1px solid #ccc; display: none;">
+      <!-- Botones principales -->
+      <div class="admin-buttons">
+        <button onclick="window.location.href='registrar-motel.html'" class="admin-button">🏨 Registrar Motel</button>
+        <button onclick="window.location.href='gestionar-habitacion.html'" class="admin-button">🛏️ Gestionar Habitación</button>
+        <button onclick="window.location.href='editar-motel.html'" class="admin-button">✏️ Editar Motel</button>
+        <button onclick="window.location.href='eliminar-motel.html'" class="admin-button">🗑️ Eliminar Motel</button>
+        <button onclick="window.location.href='registrar-administrador.html'" class="admin-button">👤 Registrar Administrador</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Modal de Login -->
+  <div id="loginModal" class="modal">
+    <div class="modal-content">
+      <button class="modal-close" onclick="closeLogin()">×</button>
+      <h2>Iniciar Sesión</h2>
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label>Correo electrónico</label>
+          <input id="login-email" type="email" required />
+        </div>
+        <div class="form-group">
+          <label>Contraseña</label>
+          <input id="login-password" type="password" required />
+        </div>
+        <p id="loginError" class="form-error"></p>
+        <button type="submit" class="form-submit">Iniciar sesión</button>
+        <div class="form-links">
+          <a href="#" onclick="showForgotPassword()">¿Olvidaste tu contraseña?</a>
+          <a href="#" onclick="showRegister()">¿No tienes cuenta? Regístrate aquí</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal de Registro -->
+  <div id="registerModal" class="modal">
+    <div class="modal-content">
+      <button class="modal-close" onclick="closeRegister()">×</button>
+      <h2>Registrarse</h2>
+      <form id="registerForm" onsubmit="handleRegister(event)">
+        <div class="form-group">
+          <label>Nombre</label>
+          <input id="regNombre" type="text" required />
+        </div>
+        <div class="form-group">
+          <label>Edad</label>
+          <input id="regEdad" type="number" min="18" required />
+        </div>
+        <div class="form-group">
+          <label>Cédula</label>
+          <input id="regDocumento" type="number" min="10000" max="999999999999" required />
+        </div>
+        <div class="form-group">
+          <label>Correo electrónico</label>
+          <input id="regEmail" type="email" required />
+        </div>
+        <div class="form-group">
+          <label>Confirmar correo electrónico</label>
+          <input id="regEmailConfirm" type="email" required />
+        </div>
+        <div class="form-group">
+          <label>Contraseña</label>
+          <input id="regPassword" type="password" required />
+        </div>
+        <div class="form-group">
+          <label>Confirmar contraseña</label>
+          <input id="regPasswordConfirm" type="password" required />
+        </div>
+        <input type="hidden" id="regRol" value="CLIENTE" />
+        <button type="submit" class="form-submit">Registrarme</button>
+      </form>
+    </div>
+  </div>
+
+  <footer style="background-color: #6a1b9a; color: white; text-align: center; padding: 10px 15px; font-size: 14px;">
+    <p style="margin: 5px 0;">Síguenos en nuestras redes sociales:</p>
+    <div style="display: flex; justify-content: center; gap: 20px; align-items: center; margin: 5px 0;">
+      <a href="https://facebook.com" target="_blank" style="color: white; display: flex; align-items: center; gap: 5px;">
+        <i class="fab fa-facebook fa-lg"></i> Facebook
+      </a>
+      <a href="https://instagram.com" target="_blank" style="color: white; display: flex; align-items: center; gap: 5px;">
+        <i class="fab fa-instagram fa-lg"></i> Instagram
+      </a>
+      <a href="https://twitter.com" target="_blank" style="color: white; display: flex; align-items: center; gap: 5px;">
+        <i class="fab fa-twitter fa-lg"></i> Twitter
+      </a>
+    </div>
+    <p style="margin: 5px 0; font-size: 12px;">© 2025 Moteles Moon. Todos los derechos reservados.</p>
+  </footer>
+
+  <script>
+    const API_URL = 'http://localhost:8080';
+    let currentUser = null;
+
+    // Funciones para los modales
+    function openLogin() {
+      document.getElementById('loginModal').style.display = 'flex';
+    }
+
+    function closeLogin() {
+      document.getElementById('loginModal').style.display = 'none';
+    }
+
+    function showRegister() {
+      closeLogin();
+      document.getElementById('registerModal').style.display = 'flex';
+    }
+
+    function closeRegister() {
+      document.getElementById('registerModal').style.display = 'none';
+    }
+
+    function showForgotPassword() {
+      // Implementar lógica para recuperar contraseña
+      alert('Función de recuperación de contraseña en desarrollo');
+    }
+
+    // Manejo de inicio de sesión
+    async function handleLogin(event) {
+      event.preventDefault();
+      const email = document.getElementById('login-email').value;
+      const password = document.getElementById('login-password').value;
+      const errorElement = document.getElementById('loginError');
+
+      console.log('Intentando login con:', { email });
+      
+      // Validar que los campos no estén vacíos
+      if (!email || !password) {
+        errorElement.textContent = 'El correo y la contraseña son requeridos';
+        errorElement.style.display = 'block';
+        return;
+      }
+
+      try {
+        const loginData = {
+          correo: email,
+          contrasena: password
+        };
+        
+        console.log('Enviando datos al servidor:', JSON.stringify(loginData, null, 2));
+        
+        const response = await fetch(`${API_URL}/auth/login`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify(loginData)
+        });
+
+        console.log('Respuesta del servidor:', response.status);
+        const data = await response.json();
+        console.log('Datos del servidor:', JSON.stringify(data, null, 2));
+
+        if (!response.ok) {
+          // Mostrar el mensaje específico del error
+          errorElement.textContent = data.message || 'Error al iniciar sesión';
+          errorElement.style.display = 'block';
+          console.error('Error de login:', data.message);
+          return;
+        }
+
+        // Login exitoso
+        localStorage.setItem('token', data.token);
+        currentUser = data;
+        updateUIForLoggedInUser();
+        closeLogin();
+      } catch (error) {
+        console.error('Error completo:', error);
+        errorElement.textContent = 'Error al intentar conectar con el servidor';
+        errorElement.style.display = 'block';
+      }
+    }
+
+    // Manejo de registro
+    async function handleRegister(event) {
+      event.preventDefault();
+      
+      // Obtener valores de los campos
+      const userData = {
+        name: document.getElementById('regNombre').value,
+        document: document.getElementById('regDocumento').value,
+        age: parseInt(document.getElementById('regEdad').value),
+        email: document.getElementById('regEmail').value,
+        password: document.getElementById('regPassword').value,
+        rol: document.getElementById('regRol').value
+      };
+
+      // Validaciones
+      const emailConfirm = document.getElementById('regEmailConfirm').value;
+      const passwordConfirm = document.getElementById('regPasswordConfirm').value;
+
+      // Validar que todos los campos estén llenos
+      if (Object.values(userData).some(value => !value)) {
+        alert('Por favor, completa todos los campos');
+        return;
+      }
+
+      // Validar edad mínima
+      if (userData.age < 18) {
+        alert('Debes ser mayor de 18 años para registrarte');
+        return;
+      }
+
+      // Validar coincidencia de correos
+      if (userData.email !== emailConfirm) {
+        alert('Los correos electrónicos no coinciden');
+        return;
+      }
+
+      // Validar coincidencia de contraseñas
+      if (userData.password !== passwordConfirm) {
+        alert('Las contraseñas no coinciden');
+        return;
+      }
+
+      // Validar formato de correo
+      if (!userData.email.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) {
+        alert('Por favor, ingresa un correo electrónico válido');
+        return;
+      }
+
+      try {
+        console.log('Enviando datos de registro:', userData);
+        const response = await fetch(`${API_URL}/auth/register`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify(userData),
+        });
+
+        console.log('Respuesta del registro:', response.status);
+        const data = await response.json();
+        console.log('Datos del registro:', data);
+
+        if (!response.ok) {
+          throw new Error(data.message || 'Error en el registro');
+        }
+
+        closeRegister();
+        alert('Registro exitoso. Por favor inicia sesión.');
+      } catch (error) {
+        alert('Error en el registro: ' + error.message);
+      }
+    }
+
+    // Función para buscar moteles
+    async function searchMotels() {
+      const searchTerm = document.getElementById('searchInput').value;
+      const motelGrid = document.getElementById('motelGrid');
+      motelGrid.innerHTML = '<p style="color: gray;">Buscando moteles...</p>';
+
+      try {
+        const response = await fetch(`${API_URL}/moteles/search?q=${encodeURIComponent(searchTerm)}`);
+        const data = await response.json();
+        
+        if (!response.ok) {
+          throw new Error(data.message || 'Error al buscar moteles');
+        }
+
+        const moteles = Array.isArray(data) ? data : [];
+
+        if (moteles.length === 0) {
+          motelGrid.innerHTML = '<p style="color: gray;">No se encontraron moteles</p>';
+          return;
+        }
+
+        motelGrid.innerHTML = moteles.map(motel => `
+          <div class="card">
+            <img src="${motel.imagen || 'placeholder.jpg'}" alt="${motel.nombre}">
+            <div class="card-body">
+              <div class="location">${motel.nombre}</div>
+              <div class="price">Desde $${motel.precioBase.toLocaleString()}</div>
+              <div class="rating">${motel.calificacion} ⭐</div>
+            </div>
+          </div>
+        `).join('');
+      } catch (error) {
+        console.error('Error al buscar moteles:', error);
+        motelGrid.innerHTML = '<p style="color: red;">Error al cargar los moteles</p>';
+      }
+    }
+
+    // Cargar moteles al iniciar
+    window.addEventListener('load', () => {
+      searchMotels();
+    });
+
+    // Actualizar UI cuando el usuario está logueado
+    function updateUIForLoggedInUser() {
+      const authButton = document.getElementById('authButton');
+      if (currentUser) {
+        authButton.innerHTML = `<i class="fas fa-sign-out-alt"></i> Salir`;
+        authButton.onclick = cerrarSesion;
+        
+        // Mostrar el panel correspondiente según el rol
+        if (currentUser.role === 'ADMIN') {
+          document.getElementById('adminPanel').style.display = 'block';
+        } else {
+          document.getElementById('adminPanel').style.display = 'none';
+        }
+      } else {
+        authButton.innerHTML = '<i class="fas fa-user-circle"></i> Iniciar sesión';
+        authButton.onclick = openLogin;
+        document.getElementById('adminPanel').style.display = 'none';
+      }
+    }
+
+    // Verificar si hay un token guardado al cargar la página
+    const token = localStorage.getItem('token');
+    if (token) {
+      fetch(`${API_URL}/auth/me`, {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      })
+      .then(response => response.json())
+      .then(user => {
+        currentUser = user;
+        updateUIForLoggedInUser();
+      })
+      .catch(() => {
+        localStorage.removeItem('token');
+      });
+    }
+
+    function cerrarSesion() {
+      if (confirm('¿Está seguro que desea cerrar sesión?')) {
+        localStorage.removeItem('userToken');
+        localStorage.removeItem('userType');
+        document.getElementById('adminPanel').style.display = 'none';
+        document.getElementById('userPanel').style.display = 'none';
+        document.querySelector('.login-btn').style.display = 'block';
+        window.location.reload();
+      }
+    }
+  </script>
+</body>
+</html> 

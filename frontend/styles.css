@@ -1,0 +1,301 @@
+body {
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+  background-color: #f8f8f8;
+}
+
+.navbar {
+  background-color: #5b2c6f !important;
+}
+
+.navbar-brand {
+  font-weight: 700;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.search-box {
+  background-color: white;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.card {
+  background-color: white;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  transition: transform 0.2s ease;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+}
+
+.btn-primary {
+  background-color: #5b2c6f !important;
+  border-color: #5b2c6f !important;
+}
+
+.btn-primary:hover {
+  background-color: #4a235a !important;
+  border-color: #4a235a !important;
+}
+
+.form-control:focus {
+  border-color: #5b2c6f;
+  box-shadow: 0 0 0 0.2rem rgba(91, 44, 111, 0.25);
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 0 15px;
+  }
+  
+  .row {
+    margin: 0;
+  }
+  
+  .col-md-6 {
+    padding: 0;
+  }
+  
+  .card {
+    margin-top: 20px;
+  }
+}
+
+header {
+  background-color: #fff;
+  padding: 16px 32px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+header h1 {
+  color: #5b2c6f;
+  font-weight: 700;
+  font-size: 24px;
+  margin: 0;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.login-btn {
+  background-color: #5b2c6f;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.login-btn:hover {
+  background-color: #4a235a;
+}
+
+main {
+  padding: 32px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 24px;
+}
+
+.card img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+}
+
+.card-body {
+  padding: 16px;
+}
+
+.location {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+}
+
+.price {
+  margin-top: 6px;
+  font-size: 14px;
+  color: #555;
+}
+
+.rating {
+  margin-top: 4px;
+  color: #5b2c6f;
+  font-weight: bold;
+}
+
+footer {
+  padding: 16px;
+  text-align: center;
+  color: #888;
+  font-size: 14px;
+}
+
+/* Estilos para los modales */
+.modal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.5);
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  background: white;
+  padding: 24px 32px;
+  border-radius: 16px;
+  max-width: 400px;
+  width: 90%;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  position: relative;
+}
+
+.modal-close {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  background: none;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.form-group {
+  margin-bottom: 12px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+}
+
+.form-submit {
+  width: 100%;
+  background-color: #5b2c6f;
+  color: white;
+  padding: 10px;
+  border: none;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 16px;
+}
+
+.form-error {
+  color: red;
+  font-size: 14px;
+  display: none;
+  margin-top: 8px;
+}
+
+.form-links {
+  margin-top: 16px;
+  text-align: center;
+}
+
+.form-links a {
+  color: #5b2c6f;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 14px;
+  display: block;
+  margin-top: 8px;
+}
+
+footer a:hover {
+  color: rgba(255,255,255,0.8) !important;
+  text-decoration: none;
+}
+
+/* Estilos para el panel administrativo */
+.admin-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.admin-button {
+  background-color: #6A1B9A;
+  color: white;
+  border: none;
+  padding: 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background-color 0.2s;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-button:hover {
+  background-color: #8E24AA;
+}
+
+.admin-section {
+  margin-top: 20px;
+  padding: 15px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.admin-section h3 {
+  color: #6A1B9A;
+  margin-bottom: 15px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+/* Ajustes responsivos para el panel administrativo */
+@media (max-width: 768px) {
+  #adminPanel {
+    width: 100% !important;
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1000;
+    overflow-y: auto;
+  }
+  
+  .admin-button {
+    padding: 15px;
+  }
+} 

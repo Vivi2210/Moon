@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestionar Habitación - Moon</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f5f5f5;
+        }
+        header {
+            background-color: #6A1B9A;
+            color: white;
+            padding: 1rem;
+            text-align: center;
+        }
+        .container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .form-title {
+            color: #6A1B9A;
+            margin-bottom: 1.5rem;
+        }
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #333;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        .btn {
+            background-color: #6A1B9A;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-right: 0.5rem;
+        }
+        .btn:hover {
+            background-color: #5b2c6f;
+        }
+        .back-button {
+            display: inline-block;
+            margin-bottom: 1rem;
+            color: #6A1B9A;
+            text-decoration: none;
+        }
+        .back-button:hover {
+            text-decoration: underline;
+        }
+        .room-list {
+            margin-top: 2rem;
+        }
+        .room-item {
+            padding: 1rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin-bottom: 1rem;
+        }
+        .room-item h3 {
+            margin: 0;
+            color: #6A1B9A;
+        }
+        .room-actions {
+            margin-top: 1rem;
+            display: flex;
+            gap: 0.5rem;
+        }
+        .tab-buttons {
+            margin-bottom: 1rem;
+        }
+        .tab-button {
+            background-color: #f0f0f0;
+            border: none;
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            margin-right: 0.5rem;
+        }
+        .tab-button.active {
+            background-color: #6A1B9A;
+            color: white;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Moon</h1>
+    </header>
+
+    <div class="container">
+        <a href="index.html" class="back-button">← Volver</a>
+        <h2 class="form-title">Gestión de Habitaciones</h2>
+
+        <div class="tab-buttons">
+            <button class="tab-button active" onclick="showTab('register')">Registrar Habitación</button>
+            <button class="tab-button" onclick="showTab('list')">Lista de Habitaciones</button>
+        </div>
+
+        <!-- Formulario de registro -->
+        <div id="registerTab" class="tab-content active">
+            <form id="roomForm" onsubmit="registrarHabitacion(event)">
+                <div class="form-group">
+                    <label for="motelId">Motel *</label>
+                    <select id="motelId" required>
+                        <option value="">Seleccione un motel</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="tipo">Tipo de Habitación *</label>
+                    <select id="tipo" required>
+                        <option value="">Seleccione tipo</option>
+                        <option value="sencilla">Sencilla</option>
+                        <option value="doble">Doble</option>
+                        <option value="vip">VIP</option>
+                        <option value="jacuzzi">Jacuzzi</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="precio">Precio *</label>
+                    <input type="number" id="precio" min="0" step="1000" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="caracteristicas">Características</label>
+                    <textarea id="caracteristicas" rows="4"></textarea>
+                </div>
+
+                <button type="submit" class="btn">Registrar Habitación</button>
+            </form>
+        </div>
+
+        <!-- Lista de habitaciones -->
+        <div id="listTab" class="tab-content">
+            <div class="form-group">
+                <label for="filterMotel">Filtrar por Motel</label>
+                <select id="filterMotel" onchange="cargarHabitaciones()">
+                    <option value="">Todos los moteles</option>
+                </select>
+            </div>
+
+            <div id="roomList" class="room-list">
+                <!-- Las habitaciones se cargarán aquí -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8080/api';
+
+        // Cargar moteles al iniciar la página
+        window.onload = async function() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                alert('Debe iniciar sesión como administrador');
+                window.location.href = 'index.html';
+                return;
+            }
+
+            await cargarMoteles();
+            await cargarHabitaciones();
+        };
+
+        async function cargarMoteles() {
+            try {
+                const response = await fetch(`${API_URL}/moteles`, {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+                
+                if (!response.ok) throw new Error('Error al cargar moteles');
+                
+                const moteles = await response.json();
+                const motelSelect = document.getElementById('motelId');
+                const filterSelect = document.getElementById('filterMotel');
+                
+                moteles.forEach(motel => {
+                    const option = `<option value="${motel.id}">${motel.nombre}</option>`;
+                    motelSelect.innerHTML += option;
+                    filterSelect.innerHTML += option;
+                });
+            } catch (error) {
+                alert('Error al cargar los moteles');
+            }
+        }
+
+        async function registrarHabitacion(event) {
+            event.preventDefault();
+
+            const habitacionData = {
+                motelId: document.getElementById('motelId').value,
+                tipo: document.getElementById('tipo').value,
+                precio: parseFloat(document.getElementById('precio').value),
+                caracteristicas: document.getElementById('caracteristicas').value
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/habitaciones`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    },
+                    body: JSON.stringify(habitacionData)
+                });
+
+                if (response.ok) {
+                    alert('Habitación registrada exitosamente');
+                    document.getElementById('roomForm').reset();
+                    await cargarHabitaciones();
+                } else {
+                    const data = await response.json();
+                    alert(data.message || 'Error al registrar la habitación');
+                }
+            } catch (error) {
+                alert('Error de conexión');
+            }
+        }
+
+        async function cargarHabitaciones() {
+            const motelId = document.getElementById('filterMotel').value;
+            const url = motelId ? 
+                `${API_URL}/habitaciones/motel/${motelId}` : 
+                `${API_URL}/habitaciones`;
+
+            try {
+                const response = await fetch(url, {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+                
+                if (!response.ok) throw new Error('Error al cargar habitaciones');
+                
+                const habitaciones = await response.json();
+                mostrarHabitaciones(habitaciones);
+            } catch (error) {
+                document.getElementById('roomList').innerHTML = 
+                    '<p style="color: red;">Error al cargar las habitaciones</p>';
+            }
+        }
+
+        function mostrarHabitaciones(habitaciones) {
+            const roomList = document.getElementById('roomList');
+            
+            if (!habitaciones.length) {
+                roomList.innerHTML = '<p>No hay habitaciones registradas</p>';
+                return;
+            }
+
+            roomList.innerHTML = habitaciones.map(hab => `
+                <div class="room-item">
+                    <h3>${hab.motel.nombre} - ${hab.tipo}</h3>
+                    <p>Precio: $${hab.precio.toLocaleString()}</p>
+                    <p>Características: ${hab.caracteristicas || 'No especificadas'}</p>
+                    <p>Estado: ${hab.disponible ? 'Disponible' : 'Ocupada'}</p>
+                    <div class="room-actions">
+                        <button onclick="editarHabitacion(${hab.id})" class="btn">Editar</button>
+                        <button onclick="eliminarHabitacion(${hab.id})" class="btn">Eliminar</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function editarHabitacion(id) {
+            // Implementar la edición de habitación
+            alert('Funcionalidad en desarrollo');
+        }
+
+        async function eliminarHabitacion(id) {
+            if (!confirm('¿Está seguro de que desea eliminar esta habitación?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/habitaciones/${id}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+
+                if (response.ok) {
+                    alert('Habitación eliminada exitosamente');
+                    await cargarHabitaciones();
+                } else {
+                    const data = await response.json();
+                    alert(data.message || 'Error al eliminar la habitación');
+                }
+            } catch (error) {
+                alert('Error de conexión');
+            }
+        }
+
+        function showTab(tabId) {
+            // Actualizar botones
+            document.querySelectorAll('.tab-button').forEach(button => {
+                button.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Mostrar contenido de la pestaña
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(tabId + 'Tab').classList.add('active');
+
+            // Si es la pestaña de lista, recargar habitaciones
+            if (tabId === 'list') {
+                cargarHabitaciones();
+            }
+        }
+    </script>
+</body>
+</html> 
